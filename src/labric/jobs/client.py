@@ -234,8 +234,8 @@ class JobsClient:
         parameter_definitions: typing.Optional[typing.Sequence[ParameterDefinitionSchema]] = OMIT,
         network_access: typing.Optional[JobNetworkAccess] = OMIT,
         network_allowed_domains: typing.Optional[typing.Sequence[str]] = OMIT,
-        publish_status: typing.Optional[PublishStatus] = OMIT,
         category: typing.Optional[ToolsUpdateJobSchemaCategory] = OMIT,
+        publish_status: typing.Optional[PublishStatus] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ToolsJobSchema:
         """
@@ -294,11 +294,11 @@ class JobsClient:
         network_allowed_domains : typing.Optional[typing.Sequence[str]]
             Domains a restricted job reaches in addition to its organization's. Each is a hostname, such as api.example.com, which matches that host only, or *.example.com, which matches its subdomains. Domains apply to HTTP on port 80 and HTTPS on port 443. An organization can forbid per-job domains. Replaces the job's current list. Pass an empty list to clear it.
 
-        publish_status : typing.Optional[PublishStatus]
-            draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
-
         category : typing.Optional[ToolsUpdateJobSchemaCategory]
             Whether the job's runs only read data (read_only) or also write it (write). Pass an empty string to clear it.
+
+        publish_status : typing.Optional[PublishStatus]
+            draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -334,8 +334,8 @@ class JobsClient:
             parameter_definitions=parameter_definitions,
             network_access=network_access,
             network_allowed_domains=network_allowed_domains,
-            publish_status=publish_status,
             category=category,
+            publish_status=publish_status,
             request_options=request_options,
         )
         return _response.data
@@ -713,8 +713,8 @@ class AsyncJobsClient:
         parameter_definitions: typing.Optional[typing.Sequence[ParameterDefinitionSchema]] = OMIT,
         network_access: typing.Optional[JobNetworkAccess] = OMIT,
         network_allowed_domains: typing.Optional[typing.Sequence[str]] = OMIT,
-        publish_status: typing.Optional[PublishStatus] = OMIT,
         category: typing.Optional[ToolsUpdateJobSchemaCategory] = OMIT,
+        publish_status: typing.Optional[PublishStatus] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ToolsJobSchema:
         """
@@ -773,11 +773,11 @@ class AsyncJobsClient:
         network_allowed_domains : typing.Optional[typing.Sequence[str]]
             Domains a restricted job reaches in addition to its organization's. Each is a hostname, such as api.example.com, which matches that host only, or *.example.com, which matches its subdomains. Domains apply to HTTP on port 80 and HTTPS on port 443. An organization can forbid per-job domains. Replaces the job's current list. Pass an empty list to clear it.
 
-        publish_status : typing.Optional[PublishStatus]
-            draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
-
         category : typing.Optional[ToolsUpdateJobSchemaCategory]
             Whether the job's runs only read data (read_only) or also write it (write). Pass an empty string to clear it.
+
+        publish_status : typing.Optional[PublishStatus]
+            draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -821,8 +821,8 @@ class AsyncJobsClient:
             parameter_definitions=parameter_definitions,
             network_access=network_access,
             network_allowed_domains=network_allowed_domains,
-            publish_status=publish_status,
             category=category,
+            publish_status=publish_status,
             request_options=request_options,
         )
         return _response.data
