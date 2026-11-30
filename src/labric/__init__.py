@@ -35,6 +35,7 @@ if typing.TYPE_CHECKING:
         FileUploadSchema,
         FileUploadUrlSchema,
         InstrumentNameSchema,
+        JobCategory,
         JobNetworkAccess,
         JobTriggerCategory,
         JobTriggerSchema,
@@ -124,7 +125,11 @@ if typing.TYPE_CHECKING:
         CreateDashboardSchemaItemsItem_Widget,
     )
     from .environment import LabricEnvironment
-    from .jobs import UpdateJobExecutionStatusSchemaStatus
+    from .jobs import (
+        ToolsUpdateJobSchemaCategory,
+        ToolsUpdateJobSchemaCategoryOne,
+        UpdateJobExecutionStatusSchemaStatus,
+    )
     from .models import GetTrainingLogModelsRequestStreamsItem
     from .tools import (
         LabricReadSchemaMode,
@@ -174,6 +179,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetTrainingLogModelsRequestStreamsItem": ".models",
     "InstrumentNameSchema": ".types",
     "InternalServerError": ".errors",
+    "JobCategory": ".types",
     "JobNetworkAccess": ".types",
     "JobTriggerCategory": ".types",
     "JobTriggerSchema": ".types",
@@ -220,6 +226,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ToolsJobWithCodeSchema": ".types",
     "ToolsMlModelDetailSchema": ".types",
     "ToolsMlModelDetailWithLogSummarySchema": ".types",
+    "ToolsUpdateJobSchemaCategory": ".jobs",
+    "ToolsUpdateJobSchemaCategoryOne": ".jobs",
     "TrainingLogLineSchema": ".types",
     "TrainingLogLineSchemaStream": ".types",
     "TrainingLogSchema": ".types",
@@ -317,6 +325,7 @@ __all__ = [
     "GetTrainingLogModelsRequestStreamsItem",
     "InstrumentNameSchema",
     "InternalServerError",
+    "JobCategory",
     "JobNetworkAccess",
     "JobTriggerCategory",
     "JobTriggerSchema",
@@ -363,6 +372,8 @@ __all__ = [
     "ToolsJobWithCodeSchema",
     "ToolsMlModelDetailSchema",
     "ToolsMlModelDetailWithLogSummarySchema",
+    "ToolsUpdateJobSchemaCategory",
+    "ToolsUpdateJobSchemaCategoryOne",
     "TrainingLogLineSchema",
     "TrainingLogLineSchemaStream",
     "TrainingLogSchema",

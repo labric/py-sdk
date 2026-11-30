@@ -1012,6 +1012,14 @@ client.jobs.create(
 <dl>
 <dd>
 
+**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **trigger_enabled:** `typing.Optional[bool]` — True runs the job automatically when its trigger fires.
     
 </dd>
@@ -1334,6 +1342,14 @@ client.jobs.update(
 <dd>
 
 **publish_status:** `typing.Optional[PublishStatus]` — draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write). Pass an empty string to clear it.
     
 </dd>
 </dl>

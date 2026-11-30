@@ -4,6 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .job_category import JobCategory
 from .job_network_access import JobNetworkAccess
 from .job_trigger_schema import JobTriggerSchema
 from .parameter_definition_schema import ParameterDefinitionSchema
@@ -31,6 +32,11 @@ class ToolsJobSchema(UniversalBaseModel):
     tags: typing.List[str] = pydantic.Field()
     """
     User-defined categories for grouping and filtering jobs. Stored in lowercase.
+    """
+
+    category: typing.Optional[JobCategory] = pydantic.Field(default=None)
+    """
+    Whether the job's runs only read data (read_only) or also write it (write). Null when the job has none.
     """
 
     trigger: typing.Optional[JobTriggerSchema] = None

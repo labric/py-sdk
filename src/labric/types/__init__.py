@@ -34,6 +34,7 @@ if typing.TYPE_CHECKING:
     from .file_upload_schema import FileUploadSchema
     from .file_upload_url_schema import FileUploadUrlSchema
     from .instrument_name_schema import InstrumentNameSchema
+    from .job_category import JobCategory
     from .job_network_access import JobNetworkAccess
     from .job_trigger_category import JobTriggerCategory
     from .job_trigger_schema import JobTriggerSchema
@@ -115,6 +116,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "FileUploadSchema": ".file_upload_schema",
     "FileUploadUrlSchema": ".file_upload_url_schema",
     "InstrumentNameSchema": ".instrument_name_schema",
+    "JobCategory": ".job_category",
     "JobNetworkAccess": ".job_network_access",
     "JobTriggerCategory": ".job_trigger_category",
     "JobTriggerSchema": ".job_trigger_schema",
@@ -220,6 +222,7 @@ __all__ = [
     "FileUploadSchema",
     "FileUploadUrlSchema",
     "InstrumentNameSchema",
+    "JobCategory",
     "JobNetworkAccess",
     "JobTriggerCategory",
     "JobTriggerSchema",

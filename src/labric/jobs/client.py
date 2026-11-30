@@ -4,6 +4,7 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..types.job_category import JobCategory
 from ..types.job_network_access import JobNetworkAccess
 from ..types.job_trigger_category import JobTriggerCategory
 from ..types.off_platform_job_execution_schema import OffPlatformJobExecutionSchema
@@ -15,6 +16,7 @@ from ..types.start_job_execution_schema import StartJobExecutionSchema
 from ..types.tools_job_schema import ToolsJobSchema
 from ..types.tools_job_with_code_schema import ToolsJobWithCodeSchema
 from .raw_client import AsyncRawJobsClient, RawJobsClient
+from .types.tools_update_job_schema_category import ToolsUpdateJobSchemaCategory
 from .types.update_job_execution_status_schema_status import UpdateJobExecutionStatusSchemaStatus
 
 # this is used as the default value for optional parameters
@@ -85,6 +87,7 @@ class JobsClient:
         code: str,
         description: typing.Optional[str] = OMIT,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
+        category: typing.Optional[JobCategory] = OMIT,
         trigger_enabled: typing.Optional[bool] = OMIT,
         trigger_category: typing.Optional[JobTriggerCategory] = OMIT,
         trigger_instrument_id: typing.Optional[str] = OMIT,
@@ -117,6 +120,9 @@ class JobsClient:
 
         tags : typing.Optional[typing.Sequence[str]]
             User-defined categories for grouping and filtering jobs. Stored in lowercase.
+
+        category : typing.Optional[JobCategory]
+            Whether the job's runs only read data (read_only) or also write it (write).
 
         trigger_enabled : typing.Optional[bool]
             True runs the job automatically when its trigger fires.
@@ -164,6 +170,7 @@ class JobsClient:
             code=code,
             description=description,
             tags=tags,
+            category=category,
             trigger_enabled=trigger_enabled,
             trigger_category=trigger_category,
             trigger_instrument_id=trigger_instrument_id,
@@ -228,6 +235,7 @@ class JobsClient:
         network_access: typing.Optional[JobNetworkAccess] = OMIT,
         network_allowed_domains: typing.Optional[typing.Sequence[str]] = OMIT,
         publish_status: typing.Optional[PublishStatus] = OMIT,
+        category: typing.Optional[ToolsUpdateJobSchemaCategory] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ToolsJobSchema:
         """
@@ -289,6 +297,9 @@ class JobsClient:
         publish_status : typing.Optional[PublishStatus]
             draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
 
+        category : typing.Optional[ToolsUpdateJobSchemaCategory]
+            Whether the job's runs only read data (read_only) or also write it (write). Pass an empty string to clear it.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -324,6 +335,7 @@ class JobsClient:
             network_access=network_access,
             network_allowed_domains=network_allowed_domains,
             publish_status=publish_status,
+            category=category,
             request_options=request_options,
         )
         return _response.data
@@ -536,6 +548,7 @@ class AsyncJobsClient:
         code: str,
         description: typing.Optional[str] = OMIT,
         tags: typing.Optional[typing.Sequence[str]] = OMIT,
+        category: typing.Optional[JobCategory] = OMIT,
         trigger_enabled: typing.Optional[bool] = OMIT,
         trigger_category: typing.Optional[JobTriggerCategory] = OMIT,
         trigger_instrument_id: typing.Optional[str] = OMIT,
@@ -568,6 +581,9 @@ class AsyncJobsClient:
 
         tags : typing.Optional[typing.Sequence[str]]
             User-defined categories for grouping and filtering jobs. Stored in lowercase.
+
+        category : typing.Optional[JobCategory]
+            Whether the job's runs only read data (read_only) or also write it (write).
 
         trigger_enabled : typing.Optional[bool]
             True runs the job automatically when its trigger fires.
@@ -623,6 +639,7 @@ class AsyncJobsClient:
             code=code,
             description=description,
             tags=tags,
+            category=category,
             trigger_enabled=trigger_enabled,
             trigger_category=trigger_category,
             trigger_instrument_id=trigger_instrument_id,
@@ -697,6 +714,7 @@ class AsyncJobsClient:
         network_access: typing.Optional[JobNetworkAccess] = OMIT,
         network_allowed_domains: typing.Optional[typing.Sequence[str]] = OMIT,
         publish_status: typing.Optional[PublishStatus] = OMIT,
+        category: typing.Optional[ToolsUpdateJobSchemaCategory] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ToolsJobSchema:
         """
@@ -758,6 +776,9 @@ class AsyncJobsClient:
         publish_status : typing.Optional[PublishStatus]
             draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
 
+        category : typing.Optional[ToolsUpdateJobSchemaCategory]
+            Whether the job's runs only read data (read_only) or also write it (write). Pass an empty string to clear it.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -801,6 +822,7 @@ class AsyncJobsClient:
             network_access=network_access,
             network_allowed_domains=network_allowed_domains,
             publish_status=publish_status,
+            category=category,
             request_options=request_options,
         )
         return _response.data

@@ -6,9 +6,13 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
+    from .tools_update_job_schema_category import ToolsUpdateJobSchemaCategory
+    from .tools_update_job_schema_category_one import ToolsUpdateJobSchemaCategoryOne
     from .update_job_execution_status_schema_status import UpdateJobExecutionStatusSchemaStatus
 _dynamic_imports: typing.Dict[str, str] = {
-    "UpdateJobExecutionStatusSchemaStatus": ".update_job_execution_status_schema_status"
+    "ToolsUpdateJobSchemaCategory": ".tools_update_job_schema_category",
+    "ToolsUpdateJobSchemaCategoryOne": ".tools_update_job_schema_category_one",
+    "UpdateJobExecutionStatusSchemaStatus": ".update_job_execution_status_schema_status",
 }
 
 
@@ -33,4 +37,4 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["UpdateJobExecutionStatusSchemaStatus"]
+__all__ = ["ToolsUpdateJobSchemaCategory", "ToolsUpdateJobSchemaCategoryOne", "UpdateJobExecutionStatusSchemaStatus"]
