@@ -11,8 +11,10 @@ from ..types.off_platform_job_execution_schema import OffPlatformJobExecutionSch
 from ..types.parameter_definition_schema import ParameterDefinitionSchema
 from ..types.publish_status import PublishStatus
 from ..types.revert_result_schema import RevertResultSchema
+from ..types.run_job_schema import RunJobSchema
 from ..types.script_edit_schema import ScriptEditSchema
 from ..types.start_job_execution_schema import StartJobExecutionSchema
+from ..types.tools_job_execution_schema import ToolsJobExecutionSchema
 from ..types.tools_job_schema import ToolsJobSchema
 from ..types.tools_job_with_code_schema import ToolsJobWithCodeSchema
 from .raw_client import AsyncRawJobsClient, RawJobsClient
@@ -340,52 +342,94 @@ class JobsClient:
         )
         return _response.data
 
-    def start(
+    def run(
         self,
+        job_id: str,
         *,
-        request: typing.Optional[StartJobExecutionSchema] = None,
+        request: typing.Optional[RunJobSchema] = None,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> OffPlatformJobExecutionSchema:
+    ) -> ToolsJobExecutionSchema:
         """
-        Open a job execution for a script running outside the platform.
+        Run a read-only job's script on the platform.
 
-        Pass the returned job_execution_id to the write and upload-file tools so
-        everything one execution of the script produces is attributed to it and
-        can be inspected or reverted as a unit. Pass job_id to run under an
-        existing job, job_name to run under a job of that name (created if
-        missing), or neither to run under the default off-platform job.
+        Only a job whose category is read_only can be run; any other job is
+        rejected with a 403. So is a job that triggers, directly or through
+        further jobs, a job whose category is not read_only.
 
-        The execution is marked running immediately. Close it as completed or
-        failed when the script finishes. Pass timeout_minutes to have the platform
-        fail it after that long if the script has not closed it, so a crashed
-        script does not leave it running forever.
+        Queues an execution and returns it immediately with status pending; a
+        worker then runs the script in a sandbox. Poll the execution with the get
+        tool until its status is final. Each call queues a new execution, so
+        retrying a request that may have succeeded runs the script again.
+
+        Pass file_ids to run the script on specific files, and parameters to set
+        the job's parameter_definitions.
 
         Requires an API key with the `write` scope.
 
         Parameters
         ----------
-        request : typing.Optional[StartJobExecutionSchema]
+        job_id : str
+
+        request : typing.Optional[RunJobSchema]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
-        OffPlatformJobExecutionSchema
-            OK
+        ToolsJobExecutionSchema
+            Accepted
 
         Examples
         --------
-        from labric import Labric, StartJobExecutionSchema
+        from labric import Labric, RunJobSchema
 
         client = Labric(
             api_key="YOUR_API_KEY",
         )
-        client.jobs.start(
-            request=StartJobExecutionSchema(),
+        client.jobs.run(
+            job_id="job_id",
+            request=RunJobSchema(),
         )
         """
-        _response = self._raw_client.start(request=request, request_options=request_options)
+        _response = self._raw_client.run(job_id, request=request, request_options=request_options)
+        return _response.data
+
+    def get_execution(
+        self, execution_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> ToolsJobExecutionSchema:
+        """
+        Get a job execution's status and, once it finishes, its error and logs.
+
+        Works for any execution: one queued by the run tool, opened by the start
+        tool, or started by a job's trigger.
+
+        Requires an API key with the `read` scope.
+
+        Parameters
+        ----------
+        execution_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ToolsJobExecutionSchema
+            OK
+
+        Examples
+        --------
+        from labric import Labric
+
+        client = Labric(
+            api_key="YOUR_API_KEY",
+        )
+        client.jobs.get_execution(
+            execution_id="execution_id",
+        )
+        """
+        _response = self._raw_client.get_execution(execution_id, request_options=request_options)
         return _response.data
 
     def close(
@@ -433,6 +477,54 @@ class JobsClient:
         )
         """
         _response = self._raw_client.close(execution_id, status=status, request_options=request_options)
+        return _response.data
+
+    def start(
+        self,
+        *,
+        request: typing.Optional[StartJobExecutionSchema] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> OffPlatformJobExecutionSchema:
+        """
+        Open a job execution for a script running outside the platform.
+
+        Pass the returned job_execution_id to the write and upload-file tools so
+        everything one execution of the script produces is attributed to it and
+        can be inspected or reverted as a unit. Pass job_id to run under an
+        existing job, job_name to run under a job of that name (created if
+        missing), or neither to run under the default off-platform job.
+
+        The execution is marked running immediately. Close it as completed or
+        failed when the script finishes. Pass timeout_minutes to have the platform
+        fail it after that long if the script has not closed it, so a crashed
+        script does not leave it running forever.
+
+        Requires an API key with the `write` scope.
+
+        Parameters
+        ----------
+        request : typing.Optional[StartJobExecutionSchema]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        OffPlatformJobExecutionSchema
+            OK
+
+        Examples
+        --------
+        from labric import Labric, StartJobExecutionSchema
+
+        client = Labric(
+            api_key="YOUR_API_KEY",
+        )
+        client.jobs.start(
+            request=StartJobExecutionSchema(),
+        )
+        """
+        _response = self._raw_client.start(request=request, request_options=request_options)
         return _response.data
 
     def revert(
@@ -827,45 +919,49 @@ class AsyncJobsClient:
         )
         return _response.data
 
-    async def start(
+    async def run(
         self,
+        job_id: str,
         *,
-        request: typing.Optional[StartJobExecutionSchema] = None,
+        request: typing.Optional[RunJobSchema] = None,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> OffPlatformJobExecutionSchema:
+    ) -> ToolsJobExecutionSchema:
         """
-        Open a job execution for a script running outside the platform.
+        Run a read-only job's script on the platform.
 
-        Pass the returned job_execution_id to the write and upload-file tools so
-        everything one execution of the script produces is attributed to it and
-        can be inspected or reverted as a unit. Pass job_id to run under an
-        existing job, job_name to run under a job of that name (created if
-        missing), or neither to run under the default off-platform job.
+        Only a job whose category is read_only can be run; any other job is
+        rejected with a 403. So is a job that triggers, directly or through
+        further jobs, a job whose category is not read_only.
 
-        The execution is marked running immediately. Close it as completed or
-        failed when the script finishes. Pass timeout_minutes to have the platform
-        fail it after that long if the script has not closed it, so a crashed
-        script does not leave it running forever.
+        Queues an execution and returns it immediately with status pending; a
+        worker then runs the script in a sandbox. Poll the execution with the get
+        tool until its status is final. Each call queues a new execution, so
+        retrying a request that may have succeeded runs the script again.
+
+        Pass file_ids to run the script on specific files, and parameters to set
+        the job's parameter_definitions.
 
         Requires an API key with the `write` scope.
 
         Parameters
         ----------
-        request : typing.Optional[StartJobExecutionSchema]
+        job_id : str
+
+        request : typing.Optional[RunJobSchema]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
-        OffPlatformJobExecutionSchema
-            OK
+        ToolsJobExecutionSchema
+            Accepted
 
         Examples
         --------
         import asyncio
 
-        from labric import AsyncLabric, StartJobExecutionSchema
+        from labric import AsyncLabric, RunJobSchema
 
         client = AsyncLabric(
             api_key="YOUR_API_KEY",
@@ -873,14 +969,60 @@ class AsyncJobsClient:
 
 
         async def main() -> None:
-            await client.jobs.start(
-                request=StartJobExecutionSchema(),
+            await client.jobs.run(
+                job_id="job_id",
+                request=RunJobSchema(),
             )
 
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.start(request=request, request_options=request_options)
+        _response = await self._raw_client.run(job_id, request=request, request_options=request_options)
+        return _response.data
+
+    async def get_execution(
+        self, execution_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> ToolsJobExecutionSchema:
+        """
+        Get a job execution's status and, once it finishes, its error and logs.
+
+        Works for any execution: one queued by the run tool, opened by the start
+        tool, or started by a job's trigger.
+
+        Requires an API key with the `read` scope.
+
+        Parameters
+        ----------
+        execution_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ToolsJobExecutionSchema
+            OK
+
+        Examples
+        --------
+        import asyncio
+
+        from labric import AsyncLabric
+
+        client = AsyncLabric(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.jobs.get_execution(
+                execution_id="execution_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_execution(execution_id, request_options=request_options)
         return _response.data
 
     async def close(
@@ -936,6 +1078,62 @@ class AsyncJobsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.close(execution_id, status=status, request_options=request_options)
+        return _response.data
+
+    async def start(
+        self,
+        *,
+        request: typing.Optional[StartJobExecutionSchema] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> OffPlatformJobExecutionSchema:
+        """
+        Open a job execution for a script running outside the platform.
+
+        Pass the returned job_execution_id to the write and upload-file tools so
+        everything one execution of the script produces is attributed to it and
+        can be inspected or reverted as a unit. Pass job_id to run under an
+        existing job, job_name to run under a job of that name (created if
+        missing), or neither to run under the default off-platform job.
+
+        The execution is marked running immediately. Close it as completed or
+        failed when the script finishes. Pass timeout_minutes to have the platform
+        fail it after that long if the script has not closed it, so a crashed
+        script does not leave it running forever.
+
+        Requires an API key with the `write` scope.
+
+        Parameters
+        ----------
+        request : typing.Optional[StartJobExecutionSchema]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        OffPlatformJobExecutionSchema
+            OK
+
+        Examples
+        --------
+        import asyncio
+
+        from labric import AsyncLabric, StartJobExecutionSchema
+
+        client = AsyncLabric(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.jobs.start(
+                request=StartJobExecutionSchema(),
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.start(request=request, request_options=request_options)
         return _response.data
 
     async def revert(

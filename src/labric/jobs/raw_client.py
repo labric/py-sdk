@@ -26,8 +26,10 @@ from ..types.off_platform_job_execution_schema import OffPlatformJobExecutionSch
 from ..types.parameter_definition_schema import ParameterDefinitionSchema
 from ..types.publish_status import PublishStatus
 from ..types.revert_result_schema import RevertResultSchema
+from ..types.run_job_schema import RunJobSchema
 from ..types.script_edit_schema import ScriptEditSchema
 from ..types.start_job_execution_schema import StartJobExecutionSchema
+from ..types.tools_job_execution_schema import ToolsJobExecutionSchema
 from ..types.tools_job_schema import ToolsJobSchema
 from ..types.tools_job_with_code_schema import ToolsJobWithCodeSchema
 from ..types.validation_error_schema import ValidationErrorSchema
@@ -697,55 +699,175 @@ class RawJobsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
-    def start(
+    def run(
         self,
+        job_id: str,
         *,
-        request: typing.Optional[StartJobExecutionSchema] = None,
+        request: typing.Optional[RunJobSchema] = None,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> HttpResponse[OffPlatformJobExecutionSchema]:
+    ) -> HttpResponse[ToolsJobExecutionSchema]:
         """
-        Open a job execution for a script running outside the platform.
+        Run a read-only job's script on the platform.
 
-        Pass the returned job_execution_id to the write and upload-file tools so
-        everything one execution of the script produces is attributed to it and
-        can be inspected or reverted as a unit. Pass job_id to run under an
-        existing job, job_name to run under a job of that name (created if
-        missing), or neither to run under the default off-platform job.
+        Only a job whose category is read_only can be run; any other job is
+        rejected with a 403. So is a job that triggers, directly or through
+        further jobs, a job whose category is not read_only.
 
-        The execution is marked running immediately. Close it as completed or
-        failed when the script finishes. Pass timeout_minutes to have the platform
-        fail it after that long if the script has not closed it, so a crashed
-        script does not leave it running forever.
+        Queues an execution and returns it immediately with status pending; a
+        worker then runs the script in a sandbox. Poll the execution with the get
+        tool until its status is final. Each call queues a new execution, so
+        retrying a request that may have succeeded runs the script again.
+
+        Pass file_ids to run the script on specific files, and parameters to set
+        the job's parameter_definitions.
 
         Requires an API key with the `write` scope.
 
         Parameters
         ----------
-        request : typing.Optional[StartJobExecutionSchema]
+        job_id : str
+
+        request : typing.Optional[RunJobSchema]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
-        HttpResponse[OffPlatformJobExecutionSchema]
-            OK
+        HttpResponse[ToolsJobExecutionSchema]
+            Accepted
         """
         _response = self._client_wrapper.httpx_client.request(
-            "api/v1/job-executions",
+            f"api/v1/jobs/{encode_path_param(job_id)}/executions",
             method="POST",
             json=convert_and_respect_annotation_metadata(
-                object_=request, annotation=typing.Optional[StartJobExecutionSchema], direction="write"
+                object_=request, annotation=typing.Optional[RunJobSchema], direction="write"
             ),
+            headers={
+                "content-type": "application/json",
+            },
             request_options=request_options,
             omit=OMIT,
         )
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    OffPlatformJobExecutionSchema,
+                    ToolsJobExecutionSchema,
                     parse_obj_as(
-                        type_=OffPlatformJobExecutionSchema,  # type: ignore
+                        type_=ToolsJobExecutionSchema,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorSchema,
+                        parse_obj_as(
+                            type_=ValidationErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_execution(
+        self, execution_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[ToolsJobExecutionSchema]:
+        """
+        Get a job execution's status and, once it finishes, its error and logs.
+
+        Works for any execution: one queued by the run tool, opened by the start
+        tool, or started by a job's trigger.
+
+        Requires an API key with the `read` scope.
+
+        Parameters
+        ----------
+        execution_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ToolsJobExecutionSchema]
+            OK
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/v1/job-executions/{encode_path_param(execution_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ToolsJobExecutionSchema,
+                    parse_obj_as(
+                        type_=ToolsJobExecutionSchema,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -866,6 +988,134 @@ class RawJobsClient:
             headers={
                 "content-type": "application/json",
             },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    OffPlatformJobExecutionSchema,
+                    parse_obj_as(
+                        type_=OffPlatformJobExecutionSchema,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorSchema,
+                        parse_obj_as(
+                            type_=ValidationErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def start(
+        self,
+        *,
+        request: typing.Optional[StartJobExecutionSchema] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[OffPlatformJobExecutionSchema]:
+        """
+        Open a job execution for a script running outside the platform.
+
+        Pass the returned job_execution_id to the write and upload-file tools so
+        everything one execution of the script produces is attributed to it and
+        can be inspected or reverted as a unit. Pass job_id to run under an
+        existing job, job_name to run under a job of that name (created if
+        missing), or neither to run under the default off-platform job.
+
+        The execution is marked running immediately. Close it as completed or
+        failed when the script finishes. Pass timeout_minutes to have the platform
+        fail it after that long if the script has not closed it, so a crashed
+        script does not leave it running forever.
+
+        Requires an API key with the `write` scope.
+
+        Parameters
+        ----------
+        request : typing.Optional[StartJobExecutionSchema]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[OffPlatformJobExecutionSchema]
+            OK
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "api/v1/job-executions",
+            method="POST",
+            json=convert_and_respect_annotation_metadata(
+                object_=request, annotation=typing.Optional[StartJobExecutionSchema], direction="write"
+            ),
             request_options=request_options,
             omit=OMIT,
         )
@@ -1740,55 +1990,175 @@ class AsyncRawJobsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
-    async def start(
+    async def run(
         self,
+        job_id: str,
         *,
-        request: typing.Optional[StartJobExecutionSchema] = None,
+        request: typing.Optional[RunJobSchema] = None,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> AsyncHttpResponse[OffPlatformJobExecutionSchema]:
+    ) -> AsyncHttpResponse[ToolsJobExecutionSchema]:
         """
-        Open a job execution for a script running outside the platform.
+        Run a read-only job's script on the platform.
 
-        Pass the returned job_execution_id to the write and upload-file tools so
-        everything one execution of the script produces is attributed to it and
-        can be inspected or reverted as a unit. Pass job_id to run under an
-        existing job, job_name to run under a job of that name (created if
-        missing), or neither to run under the default off-platform job.
+        Only a job whose category is read_only can be run; any other job is
+        rejected with a 403. So is a job that triggers, directly or through
+        further jobs, a job whose category is not read_only.
 
-        The execution is marked running immediately. Close it as completed or
-        failed when the script finishes. Pass timeout_minutes to have the platform
-        fail it after that long if the script has not closed it, so a crashed
-        script does not leave it running forever.
+        Queues an execution and returns it immediately with status pending; a
+        worker then runs the script in a sandbox. Poll the execution with the get
+        tool until its status is final. Each call queues a new execution, so
+        retrying a request that may have succeeded runs the script again.
+
+        Pass file_ids to run the script on specific files, and parameters to set
+        the job's parameter_definitions.
 
         Requires an API key with the `write` scope.
 
         Parameters
         ----------
-        request : typing.Optional[StartJobExecutionSchema]
+        job_id : str
+
+        request : typing.Optional[RunJobSchema]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
-        AsyncHttpResponse[OffPlatformJobExecutionSchema]
-            OK
+        AsyncHttpResponse[ToolsJobExecutionSchema]
+            Accepted
         """
         _response = await self._client_wrapper.httpx_client.request(
-            "api/v1/job-executions",
+            f"api/v1/jobs/{encode_path_param(job_id)}/executions",
             method="POST",
             json=convert_and_respect_annotation_metadata(
-                object_=request, annotation=typing.Optional[StartJobExecutionSchema], direction="write"
+                object_=request, annotation=typing.Optional[RunJobSchema], direction="write"
             ),
+            headers={
+                "content-type": "application/json",
+            },
             request_options=request_options,
             omit=OMIT,
         )
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    OffPlatformJobExecutionSchema,
+                    ToolsJobExecutionSchema,
                     parse_obj_as(
-                        type_=OffPlatformJobExecutionSchema,  # type: ignore
+                        type_=ToolsJobExecutionSchema,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorSchema,
+                        parse_obj_as(
+                            type_=ValidationErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_execution(
+        self, execution_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[ToolsJobExecutionSchema]:
+        """
+        Get a job execution's status and, once it finishes, its error and logs.
+
+        Works for any execution: one queued by the run tool, opened by the start
+        tool, or started by a job's trigger.
+
+        Requires an API key with the `read` scope.
+
+        Parameters
+        ----------
+        execution_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ToolsJobExecutionSchema]
+            OK
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/v1/job-executions/{encode_path_param(execution_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ToolsJobExecutionSchema,
+                    parse_obj_as(
+                        type_=ToolsJobExecutionSchema,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -1909,6 +2279,134 @@ class AsyncRawJobsClient:
             headers={
                 "content-type": "application/json",
             },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    OffPlatformJobExecutionSchema,
+                    parse_obj_as(
+                        type_=OffPlatformJobExecutionSchema,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorSchema,
+                        parse_obj_as(
+                            type_=ValidationErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorSchema,
+                        parse_obj_as(
+                            type_=ErrorSchema,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def start(
+        self,
+        *,
+        request: typing.Optional[StartJobExecutionSchema] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[OffPlatformJobExecutionSchema]:
+        """
+        Open a job execution for a script running outside the platform.
+
+        Pass the returned job_execution_id to the write and upload-file tools so
+        everything one execution of the script produces is attributed to it and
+        can be inspected or reverted as a unit. Pass job_id to run under an
+        existing job, job_name to run under a job of that name (created if
+        missing), or neither to run under the default off-platform job.
+
+        The execution is marked running immediately. Close it as completed or
+        failed when the script finishes. Pass timeout_minutes to have the platform
+        fail it after that long if the script has not closed it, so a crashed
+        script does not leave it running forever.
+
+        Requires an API key with the `write` scope.
+
+        Parameters
+        ----------
+        request : typing.Optional[StartJobExecutionSchema]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[OffPlatformJobExecutionSchema]
+            OK
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "api/v1/job-executions",
+            method="POST",
+            json=convert_and_respect_annotation_metadata(
+                object_=request, annotation=typing.Optional[StartJobExecutionSchema], direction="write"
+            ),
             request_options=request_options,
             omit=OMIT,
         )

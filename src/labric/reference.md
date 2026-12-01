@@ -1369,7 +1369,7 @@ client.jobs.update(
 </dl>
 </details>
 
-<details><summary><code>client.jobs.<a href="src/labric/jobs/client.py">start</a>(...) -> OffPlatformJobExecutionSchema</code></summary>
+<details><summary><code>client.jobs.<a href="src/labric/jobs/client.py">run</a>(...) -> ToolsJobExecutionSchema</code></summary>
 <dl>
 <dd>
 
@@ -1381,18 +1381,19 @@ client.jobs.update(
 <dl>
 <dd>
 
-Open a job execution for a script running outside the platform.
+Run a read-only job's script on the platform.
 
-Pass the returned job_execution_id to the write and upload-file tools so
-everything one execution of the script produces is attributed to it and
-can be inspected or reverted as a unit. Pass job_id to run under an
-existing job, job_name to run under a job of that name (created if
-missing), or neither to run under the default off-platform job.
+Only a job whose category is read_only can be run; any other job is
+rejected with a 403. So is a job that triggers, directly or through
+further jobs, a job whose category is not read_only.
 
-The execution is marked running immediately. Close it as completed or
-failed when the script finishes. Pass timeout_minutes to have the platform
-fail it after that long if the script has not closed it, so a crashed
-script does not leave it running forever.
+Queues an execution and returns it immediately with status pending; a
+worker then runs the script in a sandbox. Poll the execution with the get
+tool until its status is final. Each call queues a new execution, so
+retrying a request that may have succeeded runs the script again.
+
+Pass file_ids to run the script on specific files, and parameters to set
+the job's parameter_definitions.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -1409,7 +1410,7 @@ Requires an API key with the `write` scope.
 <dd>
 
 ```python
-from labric import Labric, StartJobExecutionSchema
+from labric import Labric, RunJobSchema
 from labric.environment import LabricEnvironment
 
 client = Labric(
@@ -1417,8 +1418,9 @@ client = Labric(
     environment=LabricEnvironment.DEFAULT,
 )
 
-client.jobs.start(
-    request=StartJobExecutionSchema(),
+client.jobs.run(
+    job_id="job_id",
+    request=RunJobSchema(),
 )
 
 ```
@@ -1435,7 +1437,93 @@ client.jobs.start(
 <dl>
 <dd>
 
-**request:** `typing.Optional[StartJobExecutionSchema]` 
+**job_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `typing.Optional[RunJobSchema]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.jobs.<a href="src/labric/jobs/client.py">get_execution</a>(...) -> ToolsJobExecutionSchema</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a job execution's status and, once it finishes, its error and logs.
+
+Works for any execution: one queued by the run tool, opened by the start
+tool, or started by a job's trigger.
+
+Requires an API key with the `read` scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from labric import Labric
+from labric.environment import LabricEnvironment
+
+client = Labric(
+    api_key="<token>",
+    environment=LabricEnvironment.DEFAULT,
+)
+
+client.jobs.get_execution(
+    execution_id="execution_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**execution_id:** `str` 
     
 </dd>
 </dl>
@@ -1525,6 +1613,92 @@ client.jobs.close(
 <dd>
 
 **status:** `UpdateJobExecutionStatusSchemaStatus` — How the execution ended. Either status is final: the execution cannot change status afterwards.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.jobs.<a href="src/labric/jobs/client.py">start</a>(...) -> OffPlatformJobExecutionSchema</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Open a job execution for a script running outside the platform.
+
+Pass the returned job_execution_id to the write and upload-file tools so
+everything one execution of the script produces is attributed to it and
+can be inspected or reverted as a unit. Pass job_id to run under an
+existing job, job_name to run under a job of that name (created if
+missing), or neither to run under the default off-platform job.
+
+The execution is marked running immediately. Close it as completed or
+failed when the script finishes. Pass timeout_minutes to have the platform
+fail it after that long if the script has not closed it, so a crashed
+script does not leave it running forever.
+
+Requires an API key with the `write` scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from labric import Labric, StartJobExecutionSchema
+from labric.environment import LabricEnvironment
+
+client = Labric(
+    api_key="<token>",
+    environment=LabricEnvironment.DEFAULT,
+)
+
+client.jobs.start(
+    request=StartJobExecutionSchema(),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `typing.Optional[StartJobExecutionSchema]` 
     
 </dd>
 </dl>

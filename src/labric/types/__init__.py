@@ -52,6 +52,7 @@ if typing.TYPE_CHECKING:
     from .queryable_column_schema import QueryableColumnSchema
     from .queryable_table_schema import QueryableTableSchema
     from .revert_result_schema import RevertResultSchema
+    from .run_job_schema import RunJobSchema
     from .save_annotation_schema import SaveAnnotationSchema
     from .script_edit_schema import ScriptEditSchema
     from .sent_notification_schema import SentNotificationSchema
@@ -68,6 +69,7 @@ if typing.TYPE_CHECKING:
     from .table_write_on_match import TableWriteOnMatch
     from .table_write_result import TableWriteResult
     from .text_item_schema import TextItemSchema
+    from .tools_job_execution_schema import ToolsJobExecutionSchema
     from .tools_job_schema import ToolsJobSchema
     from .tools_job_with_code_schema import ToolsJobWithCodeSchema
     from .tools_ml_model_detail_schema import ToolsMlModelDetailSchema
@@ -134,6 +136,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "QueryableColumnSchema": ".queryable_column_schema",
     "QueryableTableSchema": ".queryable_table_schema",
     "RevertResultSchema": ".revert_result_schema",
+    "RunJobSchema": ".run_job_schema",
     "SaveAnnotationSchema": ".save_annotation_schema",
     "ScriptEditSchema": ".script_edit_schema",
     "SentNotificationSchema": ".sent_notification_schema",
@@ -150,6 +153,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TableWriteOnMatch": ".table_write_on_match",
     "TableWriteResult": ".table_write_result",
     "TextItemSchema": ".text_item_schema",
+    "ToolsJobExecutionSchema": ".tools_job_execution_schema",
     "ToolsJobSchema": ".tools_job_schema",
     "ToolsJobWithCodeSchema": ".tools_job_with_code_schema",
     "ToolsMlModelDetailSchema": ".tools_ml_model_detail_schema",
@@ -240,6 +244,7 @@ __all__ = [
     "QueryableColumnSchema",
     "QueryableTableSchema",
     "RevertResultSchema",
+    "RunJobSchema",
     "SaveAnnotationSchema",
     "ScriptEditSchema",
     "SentNotificationSchema",
@@ -256,6 +261,7 @@ __all__ = [
     "TableWriteOnMatch",
     "TableWriteResult",
     "TextItemSchema",
+    "ToolsJobExecutionSchema",
     "ToolsJobSchema",
     "ToolsJobWithCodeSchema",
     "ToolsMlModelDetailSchema",
