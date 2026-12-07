@@ -1076,6 +1076,14 @@ client.jobs.create(
 <dl>
 <dd>
 
+**sandbox_size:** `typing.Optional[JobSandboxSize]` — standard runs the script with 2 vCPUs and 2 GiB of memory. large runs it with 8 vCPUs and 8 GiB.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -1334,6 +1342,14 @@ client.jobs.update(
 <dd>
 
 **network_allowed_domains:** `typing.Optional[typing.List[str]]` — Domains a restricted job reaches in addition to its organization's. Each is a hostname, such as api.example.com, which matches that host only, or *.example.com, which matches its subdomains. Domains apply to HTTP on port 80 and HTTPS on port 443. An organization can forbid per-job domains. Replaces the job's current list. Pass an empty list to clear it.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sandbox_size:** `typing.Optional[JobSandboxSize]` — standard runs the script with 2 vCPUs and 2 GiB of memory. large runs it with 8 vCPUs and 8 GiB.
     
 </dd>
 </dl>
