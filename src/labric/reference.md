@@ -2762,7 +2762,8 @@ automatically if one is not provided.
 
 Core tables are writable only if they appear in the write allowlist. Tables
 that describe the organization itself, such as organizationmember, are
-read-only and can only be reached through the read tool.
+read-only and can only be reached through the read tool. Files are written
+through the /v1/files routes, which also create images.
 
 Requires an API key with the `write` scope.
 </dd>
