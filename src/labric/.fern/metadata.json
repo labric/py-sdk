@@ -10,7 +10,7 @@
       "exported_filename": "client.py"
     }
   },
-  "originGitCommit": "12751b512496dbb5ed4f24a31adac4711060e360",
+  "originGitCommit": "7fc3989c0b5300ca8b2b35d0181fc3d14a560979",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
   "ciProvider": "github"

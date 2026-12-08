@@ -1012,7 +1012,7 @@ client.jobs.create(
 <dl>
 <dd>
 
-**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write).
+**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform.
     
 </dd>
 </dl>
@@ -1357,7 +1357,7 @@ client.jobs.update(
 <dl>
 <dd>
 
-**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write). Pass an empty string to clear it.
+**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Pass an empty string to clear it.
     
 </dd>
 </dl>
