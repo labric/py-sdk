@@ -207,7 +207,7 @@ class RawJobsClient:
             Python source of the script the job runs. Declare dependencies inline in a PEP 723 `# /// script` block.
 
         description : typing.Optional[str]
-            What the job does.
+            What the job does, then the files or tables it reads and the tables or files it writes. One or two sentences.
 
         tags : typing.Optional[typing.Sequence[str]]
             User-defined categories for grouping and filtering jobs. Stored in lowercase.
@@ -527,7 +527,7 @@ class RawJobsClient:
             New name for the job.
 
         description : typing.Optional[str]
-            New description for the job. Pass an empty string to clear it.
+            What the job does, then the files or tables it reads and the tables or files it writes. One or two sentences. Pass an empty string to clear it.
 
         tags : typing.Optional[typing.Sequence[str]]
             New tags for the job, replacing its current tags. Pass an empty list to clear them.
@@ -1512,7 +1512,7 @@ class AsyncRawJobsClient:
             Python source of the script the job runs. Declare dependencies inline in a PEP 723 `# /// script` block.
 
         description : typing.Optional[str]
-            What the job does.
+            What the job does, then the files or tables it reads and the tables or files it writes. One or two sentences.
 
         tags : typing.Optional[typing.Sequence[str]]
             User-defined categories for grouping and filtering jobs. Stored in lowercase.
@@ -1832,7 +1832,7 @@ class AsyncRawJobsClient:
             New name for the job.
 
         description : typing.Optional[str]
-            New description for the job. Pass an empty string to clear it.
+            What the job does, then the files or tables it reads and the tables or files it writes. One or two sentences. Pass an empty string to clear it.
 
         tags : typing.Optional[typing.Sequence[str]]
             New tags for the job, replacing its current tags. Pass an empty list to clear them.

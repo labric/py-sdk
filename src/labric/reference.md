@@ -999,7 +999,7 @@ client.jobs.create(
 <dl>
 <dd>
 
-**description:** `typing.Optional[str]` — What the job does.
+**description:** `typing.Optional[str]` — What the job does, then the files or tables it reads and the tables or files it writes. One or two sentences.
     
 </dd>
 </dl>
@@ -1256,7 +1256,7 @@ client.jobs.update(
 <dl>
 <dd>
 
-**description:** `typing.Optional[str]` — New description for the job. Pass an empty string to clear it.
+**description:** `typing.Optional[str]` — What the job does, then the files or tables it reads and the tables or files it writes. One or two sentences. Pass an empty string to clear it.
     
 </dd>
 </dl>
