@@ -126,7 +126,7 @@ class JobsClient:
             User-defined categories for grouping and filtering jobs. Stored in lowercase.
 
         category : typing.Optional[JobCategory]
-            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables.
+            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A run keeps the category its job had when it started.
 
         trigger_enabled : typing.Optional[bool]
             True runs the job automatically when its trigger fires.
@@ -307,7 +307,7 @@ class JobsClient:
             standard runs the script with 2 vCPUs and 2 GiB of memory. large runs it with 8 vCPUs and 8 GiB.
 
         category : typing.Optional[ToolsUpdateJobSchemaCategory]
-            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables. Pass an empty string to clear it.
+            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A run keeps the category its job had when it started. Pass an empty string to clear it.
 
         publish_status : typing.Optional[PublishStatus]
             draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
@@ -510,6 +510,10 @@ class JobsClient:
         fail it after that long if the script has not closed it, so a crashed
         script does not leave it running forever.
 
+        An execution opened under a parser job is a parser run, whatever the job's
+        category later becomes. Writes with a personal API key that name it in
+        job_execution_id can write only parser tables.
+
         Requires an API key with the `write` scope.
 
         Parameters
@@ -687,7 +691,7 @@ class AsyncJobsClient:
             User-defined categories for grouping and filtering jobs. Stored in lowercase.
 
         category : typing.Optional[JobCategory]
-            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables.
+            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A run keeps the category its job had when it started.
 
         trigger_enabled : typing.Optional[bool]
             True runs the job automatically when its trigger fires.
@@ -886,7 +890,7 @@ class AsyncJobsClient:
             standard runs the script with 2 vCPUs and 2 GiB of memory. large runs it with 8 vCPUs and 8 GiB.
 
         category : typing.Optional[ToolsUpdateJobSchemaCategory]
-            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables. Pass an empty string to clear it.
+            Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A run keeps the category its job had when it started. Pass an empty string to clear it.
 
         publish_status : typing.Optional[PublishStatus]
             draft while the job is still being worked on; in_review once its author considers it ready for an admin to publish; published once it is ready for others to rely on. New jobs start as draft.
@@ -1120,6 +1124,10 @@ class AsyncJobsClient:
         failed when the script finishes. Pass timeout_minutes to have the platform
         fail it after that long if the script has not closed it, so a crashed
         script does not leave it running forever.
+
+        An execution opened under a parser job is a parser run, whatever the job's
+        category later becomes. Writes with a personal API key that name it in
+        job_execution_id can write only parser tables.
 
         Requires an API key with the `write` scope.
 

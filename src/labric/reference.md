@@ -1015,7 +1015,7 @@ client.jobs.create(
 <dl>
 <dd>
 
-**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables.
+**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A run keeps the category its job had when it started.
     
 </dd>
 </dl>
@@ -1360,7 +1360,7 @@ client.jobs.update(
 <dl>
 <dd>
 
-**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables. Pass an empty string to clear it.
+**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A run keeps the category its job had when it started. Pass an empty string to clear it.
     
 </dd>
 </dl>
@@ -1675,6 +1675,10 @@ The execution is marked running immediately. Close it as completed or
 failed when the script finishes. Pass timeout_minutes to have the platform
 fail it after that long if the script has not closed it, so a crashed
 script does not leave it running forever.
+
+An execution opened under a parser job is a parser run, whatever the job's
+category later becomes. Writes with a personal API key that name it in
+job_execution_id can write only parser tables.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -2765,6 +2769,8 @@ that describe the organization itself, such as organizationmember, are
 read-only and can only be reached through the read tool. Files are written
 through the /v1/files routes, which also create images. Only a parser
 job's run can write a parser table, and it can write only parser tables.
+That includes an execution an off-platform script opens under the job,
+when a write with a personal API key names it in job_execution_id.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -3599,8 +3605,11 @@ table, so repeating a write is safe. The server fills in the primary key,
 the parent foreign key, and an integer order column.
 
 Only a parser job's run can write a parser table, and it can write only
-parser tables. A series counts as a write to its raw table. A request that
-breaks either rule fails with 403 and writes nothing.
+parser tables. A write with a personal API key is a parser run when
+job_execution_id names an execution an off-platform script opened under a
+parser job. A request without an API key is never a parser run. The job's
+category when the run starts decides. A request that breaks either rule
+fails with 403 and writes nothing.
 
 Every row, series, and lookup is checked before anything is written, and
 all of those problems are reported together in errors. Each has a path
