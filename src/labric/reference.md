@@ -1015,7 +1015,7 @@ client.jobs.create(
 <dl>
 <dd>
 
-**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform.
+**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables.
     
 </dd>
 </dl>
@@ -1360,7 +1360,7 @@ client.jobs.update(
 <dl>
 <dd>
 
-**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Pass an empty string to clear it.
+**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs can write only parser tables. No other caller can write those tables. Pass an empty string to clear it.
     
 </dd>
 </dl>
@@ -2763,7 +2763,8 @@ automatically if one is not provided.
 Core tables are writable only if they appear in the write allowlist. Tables
 that describe the organization itself, such as organizationmember, are
 read-only and can only be reached through the read tool. Files are written
-through the /v1/files routes, which also create images.
+through the /v1/files routes, which also create images. Only a parser
+job's run can write a parser table, and it can write only parser tables.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -3596,6 +3597,10 @@ A series holds the points of one parent row in a raw table as one list per
 column. Writing a series replaces the parent's existing series in that
 table, so repeating a write is safe. The server fills in the primary key,
 the parent foreign key, and an integer order column.
+
+Only a parser job's run can write a parser table, and it can write only
+parser tables. A series counts as a write to its raw table. A request that
+breaks either rule fails with 403 and writes nothing.
 
 Every row, series, and lookup is checked before anything is written, and
 all of those problems are reported together in errors. Each has a path
