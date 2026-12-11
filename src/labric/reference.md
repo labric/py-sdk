@@ -3838,11 +3838,11 @@ client.data.query(
 Describe the organization's data schema.
 
 Returns the tables SQL queries can target, each with its semantic category
-(e.g. raw vs. curated), description, and column definitions with types,
-nullability, uniqueness, and foreign-key targets. Each column carries two
-names: 'name' is what the read and write tools accept, and 'sql_column_name'
-is the physical column for SQL queries (a column holding another row's key
-carries an _id suffix).
+(e.g. raw vs. curated), description, declared indexes, and column definitions
+with types, nullability, uniqueness, and foreign-key targets. Each column
+carries two names: 'name' is what the read and write tools accept, and
+'sql_column_name' is the physical column for SQL queries (a column holding
+another row's key carries an _id suffix).
 The org's own tables are followed by the platform tables (core_experiment,
 core_instrument, and similar) that SQL queries can join against, ending with
 core_user, which holds the org's members; those have no id or semantic
