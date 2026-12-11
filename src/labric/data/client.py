@@ -165,6 +165,12 @@ class DataClient:
         query produced more. Aggregate, filter, or page with LIMIT and OFFSET to keep
         a result within that.
 
+        The replica can lag behind recent writes. A job run started by another job's
+        completion sees everything that job wrote, and every other write committed
+        before it completed, except in a table the replica is still copying for the
+        first time. If the replica has not caught up in time, that run's query gets a
+        503 with a Retry-After header.
+
         Requires an API key with the `read` scope.
 
         Parameters
@@ -441,6 +447,12 @@ class AsyncDataClient:
         At most 10,000 rows are returned, and truncated is true when the
         query produced more. Aggregate, filter, or page with LIMIT and OFFSET to keep
         a result within that.
+
+        The replica can lag behind recent writes. A job run started by another job's
+        completion sees everything that job wrote, and every other write committed
+        before it completed, except in a table the replica is still copying for the
+        first time. If the replica has not caught up in time, that run's query gets a
+        503 with a Retry-After header.
 
         Requires an API key with the `read` scope.
 
