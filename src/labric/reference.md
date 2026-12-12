@@ -3609,7 +3609,9 @@ parser tables. A write with a personal API key is a parser run when
 job_execution_id names an execution an off-platform script opened under a
 parser job. A request without an API key is never a parser run. The job's
 category when the run starts decides. A request that breaks either rule
-fails with 403 and writes nothing.
+fails with 403 and writes nothing. A row inserted into a non-raw parser
+table stores the job execution in its job_execution_id column. Updates
+leave the column unchanged. Writes that set the column manually fail.
 
 Every row, series, and lookup is checked before anything is written, and
 all of those problems are reported together in errors. Each has a path
