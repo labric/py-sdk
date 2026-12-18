@@ -512,7 +512,11 @@ class JobsClient:
 
         An execution opened under a parser job is a parser run, whatever the job's
         category later becomes. Writes with a personal API key that name it in
-        job_execution_id can write only parser tables.
+        job_execution_id can write only parser tables. Opening it reverts the job's
+        earlier off-platform executions and its earlier runs with no files, which
+        deletes the rows they created. When one of them cannot be reverted, the
+        request fails with 400 and no execution is opened. When one is still being
+        written to or reverted, the request fails with 409; retry shortly.
 
         Requires an API key with the `write` scope.
 
@@ -1127,7 +1131,11 @@ class AsyncJobsClient:
 
         An execution opened under a parser job is a parser run, whatever the job's
         category later becomes. Writes with a personal API key that name it in
-        job_execution_id can write only parser tables.
+        job_execution_id can write only parser tables. Opening it reverts the job's
+        earlier off-platform executions and its earlier runs with no files, which
+        deletes the rows they created. When one of them cannot be reverted, the
+        request fails with 400 and no execution is opened. When one is still being
+        written to or reverted, the request fails with 409; retry shortly.
 
         Requires an API key with the `write` scope.
 
