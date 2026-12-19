@@ -74,7 +74,8 @@ class RawDataClient:
         the parent foreign key, and an integer order column.
 
         Only a parser job's run can write a parser table, and it can write only
-        parser tables. A write with a personal API key is a parser run when
+        parser tables. The API key that Labric gives a parser job's run can call
+        no other route. A write with a personal API key is a parser run when
         job_execution_id names an execution an off-platform script opened under a
         parser job. A request without an API key is never a parser run. The job's
         category when the run starts decides. A request that breaks either rule
@@ -692,7 +693,8 @@ class AsyncRawDataClient:
         the parent foreign key, and an integer order column.
 
         Only a parser job's run can write a parser table, and it can write only
-        parser tables. A write with a personal API key is a parser run when
+        parser tables. The API key that Labric gives a parser job's run can call
+        no other route. A write with a personal API key is a parser run when
         job_execution_id names an execution an off-platform script opened under a
         parser job. A request without an API key is never a parser run. The job's
         category when the run starts decides. A request that breaks either rule
