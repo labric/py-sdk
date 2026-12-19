@@ -74,9 +74,8 @@ class DataClient:
         execution or create one by writing. A run keeps the category its job had
         when it started. A request that breaks one of these rules fails with 403
         and writes nothing. A row inserted into a non-raw parser table stores the
-        job execution in its job_execution_id column and the set of files that
-        execution reads in its file_set_id column. Updates leave both columns
-        unchanged. Writes that set either column manually fail.
+        set of files its run reads in its file_set_id column. Updates leave the
+        column unchanged. Writes that set it manually fail.
 
         Every row, series, and lookup is checked before anything is written, and
         all of those problems are reported together in errors. Each has a path
@@ -353,9 +352,8 @@ class AsyncDataClient:
         execution or create one by writing. A run keeps the category its job had
         when it started. A request that breaks one of these rules fails with 403
         and writes nothing. A row inserted into a non-raw parser table stores the
-        job execution in its job_execution_id column and the set of files that
-        execution reads in its file_set_id column. Updates leave both columns
-        unchanged. Writes that set either column manually fail.
+        set of files its run reads in its file_set_id column. Updates leave the
+        column unchanged. Writes that set it manually fail.
 
         Every row, series, and lookup is checked before anything is written, and
         all of those problems are reported together in errors. Each has a path
