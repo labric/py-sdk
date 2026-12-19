@@ -68,16 +68,15 @@ class DataClient:
         table, so repeating a write is safe. The server fills in the primary key,
         the parent foreign key, and an integer order column.
 
-        Only a parser job's run can write a parser table, and it can write only
-        parser tables. The API key that Labric gives a parser job's run can call
-        no other route. A write with a personal API key is a parser run when
-        job_execution_id names an execution an off-platform script opened under a
-        parser job. A request without an API key is never a parser run. The job's
-        category when the run starts decides. A request that breaks either rule
-        fails with 403 and writes nothing. A row inserted into a non-raw parser
-        table stores the job execution in its job_execution_id column and the set
-        of files that execution reads in its file_set_id column. Updates leave both
-        columns unchanged. Writes that set either column manually fail.
+        Only a parser job's run on the platform can write a parser table. The run
+        can write only parser tables, and only under its own execution. Its API key
+        can call no other route. No other caller can write under a parser job's
+        execution or create one by writing. A run keeps the category its job had
+        when it started. A request that breaks one of these rules fails with 403
+        and writes nothing. A row inserted into a non-raw parser table stores the
+        job execution in its job_execution_id column and the set of files that
+        execution reads in its file_set_id column. Updates leave both columns
+        unchanged. Writes that set either column manually fail.
 
         Every row, series, and lookup is checked before anything is written, and
         all of those problems are reported together in errors. Each has a path
@@ -85,9 +84,10 @@ class DataClient:
         for upsert, update, and delete are matched, and linked rows are checked,
         as each table write is applied. Any failure rolls back the whole request.
         The write is recorded under the given job execution, the running job's
-        execution when called from a job script, or a new one. Reverting that
-        execution deletes the rows it created along with their series. Updates,
-        deletes, and series written to existing parents are not undone.
+        execution when called from a job script, or a new one. job_name applies
+        only to a new one. Reverting that execution deletes the rows it created
+        along with their series. Updates, deletes, and series written to existing
+        parents are not undone.
 
         The request body must be under 4.5 MB, which the row and series value
         limits keep most requests within.
@@ -347,16 +347,15 @@ class AsyncDataClient:
         table, so repeating a write is safe. The server fills in the primary key,
         the parent foreign key, and an integer order column.
 
-        Only a parser job's run can write a parser table, and it can write only
-        parser tables. The API key that Labric gives a parser job's run can call
-        no other route. A write with a personal API key is a parser run when
-        job_execution_id names an execution an off-platform script opened under a
-        parser job. A request without an API key is never a parser run. The job's
-        category when the run starts decides. A request that breaks either rule
-        fails with 403 and writes nothing. A row inserted into a non-raw parser
-        table stores the job execution in its job_execution_id column and the set
-        of files that execution reads in its file_set_id column. Updates leave both
-        columns unchanged. Writes that set either column manually fail.
+        Only a parser job's run on the platform can write a parser table. The run
+        can write only parser tables, and only under its own execution. Its API key
+        can call no other route. No other caller can write under a parser job's
+        execution or create one by writing. A run keeps the category its job had
+        when it started. A request that breaks one of these rules fails with 403
+        and writes nothing. A row inserted into a non-raw parser table stores the
+        job execution in its job_execution_id column and the set of files that
+        execution reads in its file_set_id column. Updates leave both columns
+        unchanged. Writes that set either column manually fail.
 
         Every row, series, and lookup is checked before anything is written, and
         all of those problems are reported together in errors. Each has a path
@@ -364,9 +363,10 @@ class AsyncDataClient:
         for upsert, update, and delete are matched, and linked rows are checked,
         as each table write is applied. Any failure rolls back the whole request.
         The write is recorded under the given job execution, the running job's
-        execution when called from a job script, or a new one. Reverting that
-        execution deletes the rows it created along with their series. Updates,
-        deletes, and series written to existing parents are not undone.
+        execution when called from a job script, or a new one. job_name applies
+        only to a new one. Reverting that execution deletes the rows it created
+        along with their series. Updates, deletes, and series written to existing
+        parents are not undone.
 
         The request body must be under 4.5 MB, which the row and series value
         limits keep most requests within.

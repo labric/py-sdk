@@ -1,6 +1,6 @@
 [project]
 name = "labric"
-version = "0.19.23"
+version = "0.19.24"
 description = "The official Python library for the Labric API"
 readme = "README.md"
 requires-python = ">=3.10"

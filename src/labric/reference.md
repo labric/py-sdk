@@ -238,7 +238,8 @@ Pass a job_execution_id for an artifact of a job execution, which also
 records provenance linking the file to that execution, and pass an
 instrument_id for data captured off-platform by an instrument the Sync app
 cannot reach, which attaches the file to that instrument so instrument
-triggers and parsers pick it up.
+triggers and parsers pick it up. Nothing can be uploaded under a parser
+job's execution.
 
 An upload to an instrument path that holds an API-uploaded file replaces
 that file's contents. Triggers and parsers are notified again unless the
@@ -354,7 +355,8 @@ Pass a job_execution_id for an artifact of a job execution, which also
 records provenance linking the file to that execution, and pass an
 instrument_id for data captured off-platform by an instrument the Sync app
 cannot reach, which attaches the file to that instrument so instrument
-triggers and parsers pick it up.
+triggers and parsers pick it up. Nothing can be uploaded under a parser
+job's execution.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -1015,7 +1017,7 @@ client.jobs.create(
 <dl>
 <dd>
 
-**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A parser job's script on the platform reads its input files from disk, and its API key can call only the data write route. A run keeps the category its job had when it started.
+**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. It runs only on the platform. Its script reads its input files from disk, and its API key can call only the data write route. Its runs can write only parser tables, and no other caller can write those tables. A run keeps the category its job had when it started.
     
 </dd>
 </dl>
@@ -1360,7 +1362,7 @@ client.jobs.update(
 <dl>
 <dd>
 
-**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. Its runs, including executions an off-platform script opens under it, can write only parser tables. No other caller can write those tables. A parser job's script on the platform reads its input files from disk, and its API key can call only the data write route. A run keeps the category its job had when it started. Pass an empty string to clear it.
+**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. It runs only on the platform. Its script reads its input files from disk, and its API key can call only the data write route. Its runs can write only parser tables, and no other caller can write those tables. A run keeps the category its job had when it started. Pass an empty string to clear it.
     
 </dd>
 </dl>
@@ -1676,13 +1678,8 @@ failed when the script finishes. Pass timeout_minutes to have the platform
 fail it after that long if the script has not closed it, so a crashed
 script does not leave it running forever.
 
-An execution opened under a parser job is a parser run, whatever the job's
-category later becomes. Writes with a personal API key that name it in
-job_execution_id can write only parser tables. Opening it reverts the job's
-earlier off-platform executions and its earlier runs with no files, which
-deletes the rows they created. When one of them cannot be reverted, the
-request fails with 400 and no execution is opened. When one is still being
-written to or reverted, the request fails with 409; retry shortly.
+A parser job runs only on the platform. Opening an execution under one
+fails with 403.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -2773,7 +2770,9 @@ that describe the organization itself, such as organizationmember, are
 read-only and can only be reached through the read tool. Files are written
 through the /v1/files routes, which also create images. Parser tables are
 not writable on this route. A parser job's run cannot use this route and
-must use write_data.
+must use write_data. A write under a parser job's execution, or one that
+would create an execution of a parser job, fails with 403. job_name is
+ignored when job_execution_id is given.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -3384,6 +3383,7 @@ bad entry rejects the whole request.
 
 Masks saved with a job_execution_id are deleted when that execution is
 reverted. In a job script, saves default to the running job's execution.
+No masks can be saved under a parser job's execution.
 
 Requires an API key with the `write` scope.
 </dd>
@@ -3607,16 +3607,15 @@ column. Writing a series replaces the parent's existing series in that
 table, so repeating a write is safe. The server fills in the primary key,
 the parent foreign key, and an integer order column.
 
-Only a parser job's run can write a parser table, and it can write only
-parser tables. The API key that Labric gives a parser job's run can call
-no other route. A write with a personal API key is a parser run when
-job_execution_id names an execution an off-platform script opened under a
-parser job. A request without an API key is never a parser run. The job's
-category when the run starts decides. A request that breaks either rule
-fails with 403 and writes nothing. A row inserted into a non-raw parser
-table stores the job execution in its job_execution_id column and the set
-of files that execution reads in its file_set_id column. Updates leave both
-columns unchanged. Writes that set either column manually fail.
+Only a parser job's run on the platform can write a parser table. The run
+can write only parser tables, and only under its own execution. Its API key
+can call no other route. No other caller can write under a parser job's
+execution or create one by writing. A run keeps the category its job had
+when it started. A request that breaks one of these rules fails with 403
+and writes nothing. A row inserted into a non-raw parser table stores the
+job execution in its job_execution_id column and the set of files that
+execution reads in its file_set_id column. Updates leave both columns
+unchanged. Writes that set either column manually fail.
 
 Every row, series, and lookup is checked before anything is written, and
 all of those problems are reported together in errors. Each has a path
@@ -3624,9 +3623,10 @@ naming its place in the request, such as tables[1].rows[0].sample. Keys
 for upsert, update, and delete are matched, and linked rows are checked,
 as each table write is applied. Any failure rolls back the whole request.
 The write is recorded under the given job execution, the running job's
-execution when called from a job script, or a new one. Reverting that
-execution deletes the rows it created along with their series. Updates,
-deletes, and series written to existing parents are not undone.
+execution when called from a job script, or a new one. job_name applies
+only to a new one. Reverting that execution deletes the rows it created
+along with their series. Updates, deletes, and series written to existing
+parents are not undone.
 
 The request body must be under 4.5 MB, which the row and series value
 limits keep most requests within.

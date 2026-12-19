@@ -64,7 +64,9 @@ class RawToolsClient:
         read-only and can only be reached through the read tool. Files are written
         through the /v1/files routes, which also create images. Parser tables are
         not writable on this route. A parser job's run cannot use this route and
-        must use write_data.
+        must use write_data. A write under a parser job's execution, or one that
+        would create an execution of a parser job, fails with 403. job_name is
+        ignored when job_execution_id is given.
 
         Requires an API key with the `write` scope.
 
@@ -404,7 +406,9 @@ class AsyncRawToolsClient:
         read-only and can only be reached through the read tool. Files are written
         through the /v1/files routes, which also create images. Parser tables are
         not writable on this route. A parser job's run cannot use this route and
-        must use write_data.
+        must use write_data. A write under a parser job's execution, or one that
+        would create an execution of a parser job, fails with 403. job_name is
+        ignored when job_execution_id is given.
 
         Requires an API key with the `write` scope.
 
