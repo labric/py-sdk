@@ -112,7 +112,7 @@ wheels = [
 
 [[package]]
 name = "labric"
-version = "0.19.25"
+version = "0.19.26"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },

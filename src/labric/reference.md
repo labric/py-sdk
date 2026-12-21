@@ -1017,7 +1017,7 @@ client.jobs.create(
 <dl>
 <dd>
 
-**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. It runs only on the platform. Its script reads its input files from disk, and its API key can call only the data write route. Its runs can write only parser tables, and no other caller can write those tables. A run keeps the category its job had when it started.
+**category:** `typing.Optional[JobCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. It runs only on the platform. Its script reads its input files from disk, and its API key can call only the data write route. Its runs can write only parser tables, and no other caller can write those tables. A run keeps the category its job had when it started. The category cannot be changed while the job has pending or running runs.
     
 </dd>
 </dl>
@@ -1362,7 +1362,7 @@ client.jobs.update(
 <dl>
 <dd>
 
-**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. It runs only on the platform. Its script reads its input files from disk, and its API key can call only the data write route. Its runs can write only parser tables, and no other caller can write those tables. A run keeps the category its job had when it started. Pass an empty string to clear it.
+**category:** `typing.Optional[ToolsUpdateJobSchemaCategory]` — Whether the job's runs only read data (read_only) or also write it (write or parser). A parser job reads file data, structures it, and writes it to the Labric platform. It runs only on the platform. Its script reads its input files from disk, and its API key can call only the data write route. Its runs can write only parser tables, and no other caller can write those tables. A run keeps the category its job had when it started. The category cannot be changed while the job has pending or running runs. Pass an empty string to clear it.
     
 </dd>
 </dl>
