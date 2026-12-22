@@ -1057,7 +1057,7 @@ client.jobs.create(
 <dl>
 <dd>
 
-**parameter_definitions:** `typing.Optional[typing.List[ParameterDefinitionSchema]]` — Inputs the script reads at run time. Each is rendered as a form control when the job is run on the platform.
+**parameter_definitions:** `typing.Optional[typing.List[ParameterDefinitionSchema]]` — Inputs the script reads at run time. Each is rendered as a form control when the job is run on the platform. The script reads each one as a string from the environment variable __USER_INPUT_<parameter_name>. Write that name in full in the script so the job form can detect it. Creating or updating a job through the API does not add inputs from the code.
     
 </dd>
 </dl>
@@ -1330,7 +1330,7 @@ client.jobs.update(
 <dl>
 <dd>
 
-**parameter_definitions:** `typing.Optional[typing.List[ParameterDefinitionSchema]]` — Inputs the script reads at run time. Each is rendered as a form control when the job is run on the platform.
+**parameter_definitions:** `typing.Optional[typing.List[ParameterDefinitionSchema]]` — Inputs the script reads at run time. Each is rendered as a form control when the job is run on the platform. The script reads each one as a string from the environment variable __USER_INPUT_<parameter_name>. Write that name in full in the script so the job form can detect it. Creating or updating a job through the API does not add inputs from the code.
     
 </dd>
 </dl>
